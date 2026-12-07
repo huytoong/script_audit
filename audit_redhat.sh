@@ -6,7 +6,7 @@
 # Ho tro: RHEL 7 / 8 / 9
 ###############################################################################
 
-set -euo pipefail
+set +e
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; CYAN='\033[0;36m'; NC='\033[0m'
 
@@ -15,9 +15,12 @@ if [[ $EUID -ne 0 ]]; then
     exit 1
 fi
 
-HOSTNAME=$(hostname)
+MY_HOSTNAME=$(hostname)
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-OUTDIR="${HOSTNAME}_audit_${TIMESTAMP}"
+OUTDIR="${MY_HOSTNAME}_audit_${TIMESTAMP}"
+ARCHIVE="${MY_HOSTNAME}_audit_${TIMESTAMP}.tar.gz"
+
+trap 'echo -e "\n${GREEN}[+] Dang nen ket qua...${NC}"; tar czf "$ARCHIVE" "$OUTDIR" 2>/dev/null && echo -e "${GREEN}[+] Archive: $(pwd)/$ARCHIVE${NC}" || echo -e "${RED}[!] Khong the tao archive${NC}"' EXIT
 mkdir -p "$OUTDIR"
 
 section() {
@@ -386,12 +389,10 @@ sysctl -a > "$OUTDIR/07_Sysctl_All.txt" 2>/dev/null || true
 # ===========================================================================
 section "HOAN TAT"
 
-echo -e "\n${GREEN}[+] Bang chung luu tai: $OUTDIR${NC}"
+echo -e "\n${GREEN}[+] Bang chung luu tai: $(pwd)/$OUTDIR${NC}"
+echo -e "${GREEN}[+] Cac file da tao:${NC}"
 ls -la "$OUTDIR/"
-
-ARCHIVE="${HOSTNAME}_audit_${TIMESTAMP}.tar.gz"
-tar czf "$ARCHIVE" "$OUTDIR"
-echo -e "\n${GREEN}[+] Archive: $ARCHIVE${NC}"
+echo -e "\n${GREEN}[+] Archive se duoc tao tu dong khi script ket thuc.${NC}"
 
 echo -e "\n${CYAN}========================================${NC}"
 echo -e "${CYAN} HOAN TAT THU THAP BANG CHUNG AUDIT${NC}"

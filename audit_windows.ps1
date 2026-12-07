@@ -172,18 +172,20 @@ auditpol /get /category:* | Out-File "$OutDir\02_AuditPolicy.txt" -Encoding UTF8
 # Event Log config
 Write-Host "[*] Doc cau hinh Event Log..."
 $LogNames = @("Security", "System", "Application")
+$EventLogResults = @()
 foreach ($logName in $LogNames) {
     $logKey = "HKLM:\SYSTEM\CurrentControlSet\Services\EventLog\$logName"
     if (Test-Path $logKey) {
         $logCfg = Get-ItemProperty $logKey
-        [PSCustomObject]@{
+        $EventLogResults += [PSCustomObject]@{
             LogName       = $logName
             MaxSize_MB    = [math]::Round($logCfg.MaxSize / 1MB, 2)
             Retention     = $logCfg.Retention
             AutoBackupLogFiles = $logCfg.AutoBackupLogFiles
         }
     }
-} | Format-Table -AutoSize | Out-String | Out-File "$OutDir\02_EventLogConfig.txt" -Encoding UTF8
+}
+$EventLogResults | Format-Table -AutoSize | Out-String | Out-File "$OutDir\02_EventLogConfig.txt" -Encoding UTF8
 
 # Mau Security log (50 event gan nhat)
 Write-Host "[*] Thu mau Security log (50 event gan nhat)..."
